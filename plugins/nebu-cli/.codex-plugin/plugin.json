@@ -1,6 +1,6 @@
 {
   "name": "nebu-cli",
-  "version": "1.0.13",
+  "version": "1.0.14",
   "description": "Run NebuSec Platform code and cloud security workflows from Codex.",
   "author": {
     "name": "NebuSec",

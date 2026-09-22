@@ -23,6 +23,7 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           test "$(cat VERSION)" = "$version"
+          test -n "$(cat NEBU_CLI_VERSION)"
           npm test
 
   package:
@@ -37,8 +38,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          cli_version=$(cat NEBU_CLI_VERSION)
           mkdir artifacts
-          gh release download "$GITHUB_REF_NAME" \
+          gh release download "v$cli_version" \
             --repo NebuSec/nebu-skill \
             --pattern 'nebu-linux-x64.tar.gz' \
             --pattern 'nebu-linux-arm64.tar.gz' \
@@ -56,8 +58,9 @@ jobs:
       - name: Assemble and validate plugin
         run: |
           version="${GITHUB_REF_NAME#v}"
+          cli_version=$(cat NEBU_CLI_VERSION)
           scripts/build-plugin.sh "$version" artifacts build/nebu-cli
-          build/nebu-cli/libexec/linux-x64/nebu --version | grep -Fx "nebu $version"
+          build/nebu-cli/libexec/linux-x64/nebu --version | grep -Fx "nebu $cli_version"
           scripts/package-release.sh build/nebu-cli dist artifacts
           npx -y @anthropic-ai/claude-code@latest plugin validate build/nebu-cli --strict
       - uses: actions/upload-artifact@v4

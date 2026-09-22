@@ -4,6 +4,10 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const version = fs.readFileSync(path.join(root, "VERSION"), "utf8").trim();
+const cliVersion = fs.readFileSync(path.join(root, "NEBU_CLI_VERSION"), "utf8").trim();
+if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(cliVersion)) {
+  throw new Error(`NEBU_CLI_VERSION is not strict semver: ${cliVersion}`);
+}
 const expectedSource = {
   source: "npm",
   package: "@nebusec/nebu-plugin",
@@ -37,4 +41,4 @@ if (versions.some((candidate) => candidate !== version)) {
   throw new Error(`repository versions are not all ${version}: ${versions.join(", ")}`);
 }
 
-process.stdout.write(`validated marketplace version ${version}\n`);
+process.stdout.write(`validated plugin ${version} with nebu CLI ${cliVersion}\n`);

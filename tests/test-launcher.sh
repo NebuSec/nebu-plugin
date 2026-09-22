@@ -41,6 +41,19 @@ set -e
 [ "$result" -eq 7 ] || { printf 'expected child exit 7, got %s\n' "$result" >&2; exit 1; }
 [ "$output" = 'child:hello world' ] || { printf 'unexpected launcher output: %s\n' "$output" >&2; exit 1; }
 
+# npm exposes package binaries through node_modules/.bin symlinks. The wrapper
+# must resolve that symlink before calculating the package root.
+npm_root="$temporary/npm-install"
+mkdir -p "$npm_root/node_modules/@nebusec" "$npm_root/node_modules/.bin"
+cp -R "$plugin" "$npm_root/node_modules/@nebusec/nebu-plugin"
+ln -s ../@nebusec/nebu-plugin/bin/nebu "$npm_root/node_modules/.bin/nebu"
+set +e
+output=$("$npm_root/node_modules/.bin/nebu" npm-link)
+result=$?
+set -e
+[ "$result" -eq 7 ] || { printf 'expected npm-linked child exit 7, got %s\n' "$result" >&2; exit 1; }
+[ "$output" = 'child:npm-link' ] || { printf 'unexpected npm-linked output: %s\n' "$output" >&2; exit 1; }
+
 printf '\n# tampered\n' >> "$plugin/$relative"
 if "$plugin/skills/nebu-cli/scripts/nebu" probe >"$temporary/out" 2>"$temporary/err"; then
   printf 'tampered binary unexpectedly ran\n' >&2

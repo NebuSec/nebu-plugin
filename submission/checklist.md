@@ -3,7 +3,8 @@
 ## Release prerequisites
 
 - [ ] Run `scripts/set-version.sh X.Y.Z` and review every changed manifest.
-- [ ] Publish the matching `vX.Y.Z` release in the public `NebuSec/nebu-skill` repository.
+- [ ] Set `NEBU_CLI_VERSION` to the CLI release bundled by this plugin.
+- [ ] Publish the matching `v$(cat NEBU_CLI_VERSION)` release in the public `NebuSec/nebu-skill` repository.
 - [ ] Confirm that release contains all four required `nebu-*.tar.gz` assets.
 - [ ] Bootstrap `@nebusec/nebu-plugin` once with traditional npm auth, then
       configure this repository and `.github/workflows/release.yml` as its npm
@@ -23,7 +24,7 @@
 - [ ] `scripts/build-plugin.sh X.Y.Z artifacts build/nebu-cli`
 - [ ] `scripts/package-release.sh build/nebu-cli dist artifacts`
 - [ ] `claude plugin validate build/nebu-cli --strict`
-- [ ] Verify the assembled native runtime reports `nebu X.Y.Z` on macOS and
+- [ ] Verify the assembled native runtime reports `nebu $(cat NEBU_CLI_VERSION)` on macOS and
       Linux; keep the human-facing `chat` subcommand out of agent workflows.
 - [ ] Verify `dist/SHA256SUMS` and the plugin's internal `SHA256SUMS`.
 - [ ] Verify both ZIP files are below 256 MiB and contain no secrets or source.

@@ -36,13 +36,15 @@ nebu-darwin-arm64.tar.gz
 Each archive must contain an executable named `nebu`.
 
 ```sh
-scripts/build-plugin.sh 1.0.13 /path/to/artifacts build/nebu-cli
+scripts/build-plugin.sh 1.0.14 /path/to/artifacts build/nebu-cli
 scripts/validate.sh build/nebu-cli
 scripts/package-release.sh build/nebu-cli dist /path/to/artifacts
 ```
 
-The release workflow downloads the four prebuilt archives from the matching
-public [`NebuSec/nebu-skill`](https://github.com/NebuSec/nebu-skill/releases)
+`VERSION` is the plugin package version. `NEBU_CLI_VERSION` independently pins
+the bundled CLI version, so plugin packaging fixes can ship without requiring a
+new CLI release. The release workflow downloads the four prebuilt archives from
+that public [`NebuSec/nebu-skill`](https://github.com/NebuSec/nebu-skill/releases)
 release, verifies the CLI version, then publishes `@nebusec/nebu-plugin` and
 both review ZIPs. No private-repository access token is required.
 
