@@ -1,0 +1,26 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "nebusec",
+  "description": "Official NebuSec plugins for security scanning and remediation.",
+  "owner": {
+    "name": "NebuSec",
+    "email": "root@nebusec.ai"
+  },
+  "plugins": [
+    {
+      "name": "nebu-cli",
+      "description": "Run NebuSec code and cloud security workflows from Claude Code.",
+      "author": {
+        "name": "NebuSec",
+        "email": "root@nebusec.ai"
+      },
+      "category": "security",
+      "source": {
+        "source": "npm",
+        "package": "@nebusec/nebu-plugin",
+        "version": "1.0.13"
+      },
+      "homepage": "https://nebusec.ai/"
+    }
+  ]
+}

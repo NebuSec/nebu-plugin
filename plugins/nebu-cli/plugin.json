@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "nebu-cli",
+  "version": "1.0.13",
+  "description": "Run NebuSec Platform code and cloud security workflows from an agent.",
+  "author": {
+    "name": "NebuSec",
+    "email": "root@nebusec.ai",
+    "url": "https://nebusec.ai/"
+  },
+  "homepage": "https://nebusec.ai/",
+  "repository": "https://github.com/NebuSec/nebu-plugin",
+  "keywords": [
+    "security",
+    "sast",
+    "vulnerability",
+    "scanner",
+    "remediation"
+  ]
+}

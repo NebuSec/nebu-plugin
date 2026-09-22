@@ -1,0 +1,22 @@
+{
+  "name": "nebusec",
+  "interface": {
+    "displayName": "NebuSec"
+  },
+  "plugins": [
+    {
+      "name": "nebu-cli",
+      "source": {
+        "source": "npm",
+        "package": "@nebusec/nebu-plugin",
+        "version": "1.0.13",
+        "registry": "https://registry.npmjs.org"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Security"
+    }
+  ]
+}

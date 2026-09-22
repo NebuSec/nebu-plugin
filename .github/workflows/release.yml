@@ -1,0 +1,120 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: nebu-plugin-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate source package and tag
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          test "$(cat VERSION)" = "$version"
+          npm test
+
+  package:
+    needs: check-version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download public nebu binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir artifacts
+          gh release download "$GITHUB_REF_NAME" \
+            --repo NebuSec/nebu-skill \
+            --pattern 'nebu-linux-x64.tar.gz' \
+            --pattern 'nebu-linux-arm64.tar.gz' \
+            --pattern 'nebu-darwin-x64.tar.gz' \
+            --pattern 'nebu-darwin-arm64.tar.gz' \
+            --dir artifacts
+          for asset in \
+            nebu-linux-x64.tar.gz \
+            nebu-linux-arm64.tar.gz \
+            nebu-darwin-x64.tar.gz \
+            nebu-darwin-arm64.tar.gz
+          do
+            test -s "artifacts/$asset"
+          done
+      - name: Assemble and validate plugin
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          scripts/build-plugin.sh "$version" artifacts build/nebu-cli
+          build/nebu-cli/libexec/linux-x64/nebu --version | grep -Fx "nebu $version"
+          scripts/package-release.sh build/nebu-cli dist artifacts
+          npx -y @anthropic-ai/claude-code@latest plugin validate build/nebu-cli --strict
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-artifacts
+          path: dist/
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-artifacts
+          path: dist
+      - run: npm install -g npm@latest
+      - name: Publish npm package
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if npm view "@nebusec/nebu-plugin@$version" version >/dev/null 2>&1; then
+            echo "@nebusec/nebu-plugin@$version already exists; skipping"
+          else
+            npm publish "dist/nebusec-nebu-plugin-$version.tgz" --access public --provenance
+          fi
+      - name: Sync complete plugin to the public Git source
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          bundle="dist/nebusec-nebu-plugin-$version.tgz"
+          temporary=$(mktemp -d)
+          trap 'rm -rf "$temporary"' EXIT
+          tar -xzf "$bundle" -C "$temporary"
+          rsync -a --delete "$temporary/package/" plugins/nebu-cli/
+          git config user.name "nebu-release"
+          git config user.email "root@nebusec.ai"
+          git add plugins/nebu-cli
+          if ! git diff --cached --quiet; then
+            git commit -m "release: sync nebu-cli plugin $GITHUB_REF_NAME"
+            git push origin HEAD:main
+          fi
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "$GITHUB_REF_NAME already exists; skipping"
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* \
+              --title "NebuSec CLI plugin $GITHUB_REF_NAME" \
+              --notes-file submission/listing.md
+          fi

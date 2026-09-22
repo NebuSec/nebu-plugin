@@ -1,0 +1,43 @@
+{
+  "name": "nebu-cli",
+  "version": "1.0.13",
+  "description": "Run NebuSec Platform code and cloud security workflows from Codex.",
+  "author": {
+    "name": "NebuSec",
+    "email": "root@nebusec.ai",
+    "url": "https://nebusec.ai/"
+  },
+  "homepage": "https://nebusec.ai/",
+  "repository": "https://github.com/NebuSec/nebu-plugin",
+  "keywords": [
+    "security",
+    "sast",
+    "vulnerability",
+    "scanner",
+    "remediation"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "NebuSec CLI",
+    "shortDescription": "Scan code and investigate NebuSec findings.",
+    "longDescription": "Query NebuSec code and cloud findings, estimate and run bounded security scans, generate patches, and create remediation pull requests from Codex.",
+    "developerName": "NebuSec",
+    "category": "Security",
+    "capabilities": [
+      "Security scanning",
+      "Findings",
+      "Remediation"
+    ],
+    "websiteURL": "https://nebusec.ai/",
+    "privacyPolicyURL": "https://nebusec.ai/privacy/",
+    "termsOfServiceURL": "https://nebusec.ai/terms/",
+    "defaultPrompt": [
+      "Show the critical and high NebuSec findings for this repository.",
+      "Estimate the cost of scanning this workspace without starting a scan.",
+      "Check the latest NebuSec scan and summarize what needs attention."
+    ],
+    "brandColor": "#171717",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/logo.svg"
+  }
+}

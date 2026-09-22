@@ -1,0 +1,90 @@
+# NebuSec CLI plugin
+
+This repository packages the NebuSec Platform CLI as a self-contained plugin
+for Codex and Claude Code. The plugin teaches the agent how to query projects,
+repositories, scans, code findings, and cloud findings, and how to run bounded
+security scans and remediation workflows safely.
+
+The published plugin supports macOS and Linux on x64 and arm64. It embeds all
+four executables, so installation and first use do not download another
+runtime.
+
+## Repository layout
+
+- `plugins/nebu-cli/` is the installable, dual-format plugin source.
+- `.agents/plugins/marketplace.json` is the Codex marketplace catalog.
+- `.claude-plugin/marketplace.json` is the Claude Code marketplace catalog.
+- `scripts/` assembles, validates, versions, and packages releases.
+- `submission/` contains store listing copy, review tests, and submission steps.
+
+Local build outputs belong in `build/` or `dist/`. On a tagged release, the
+workflow publishes the package and then syncs the verified runtime bundle into
+`plugins/nebu-cli/` on `main`, so Claude community review can pin a complete,
+directly runnable Git source.
+
+## Build a plugin package
+
+The artifact directory must contain these release archives:
+
+```text
+nebu-linux-x64.tar.gz
+nebu-linux-arm64.tar.gz
+nebu-darwin-x64.tar.gz
+nebu-darwin-arm64.tar.gz
+```
+
+Each archive must contain an executable named `nebu`.
+
+```sh
+scripts/build-plugin.sh 1.0.13 /path/to/artifacts build/nebu-cli
+scripts/validate.sh build/nebu-cli
+scripts/package-release.sh build/nebu-cli dist /path/to/artifacts
+```
+
+The release workflow downloads the four prebuilt archives from the matching
+public [`NebuSec/nebu-skill`](https://github.com/NebuSec/nebu-skill/releases)
+release, verifies the CLI version, then publishes `@nebusec/nebu-plugin` and
+both review ZIPs. No private-repository access token is required.
+
+## Local testing
+
+```sh
+npm test
+claude plugin validate ./plugins/nebu-cli --strict
+claude --plugin-dir ./plugins/nebu-cli
+```
+
+Before the first release, the source template does not contain binaries. For an
+end-to-end development test, point Claude or Codex at the assembled directory
+under `build/`. After a release, `main` also contains that version's verified
+runtime bundle for public Git-based installation and review.
+
+## Install from the NebuSec marketplace
+
+After the first public release:
+
+```text
+Codex:  codex plugin marketplace add NebuSec/nebu-plugin --ref main
+        codex plugin add nebu-cli@nebusec
+Claude: claude plugin marketplace add NebuSec/nebu-plugin
+        claude plugin install nebu-cli@nebusec
+```
+
+Official Codex and Claude directory listings require separate review. See
+[`submission/checklist.md`](submission/checklist.md).
+
+## Authentication and safety
+
+The plugin uses the existing NebuSec authentication flow. Credentials are read
+from `NEBUSEC_PLATFORM_API_KEY` or the credential created by
+`nebu auth login`; the plugin does not store a separate credential.
+
+For Codex and Claude sessions, the skill prefers `nebu auth login --headless`.
+The agent displays the NebuSec Platform verification URL and one-time code,
+keeps the CLI waiting, and resumes the requested work after the user signs in
+through their own browser. Users with a valid credential already stored for
+the same operating-system account are not asked to sign in again.
+
+Paid scans require a user-provided `--max-cost` limit. The skill never uses
+unconditional `--yes`. State-changing triage, scan-control, patch-generation,
+and pull-request actions require confirmation of the exact target and action.

@@ -1,0 +1,11 @@
+{
+  "name": "nebu-cli",
+  "version": "1.0.13",
+  "description": "Run NebuSec Platform code and cloud security workflows from Claude Code.",
+  "author": {
+    "name": "NebuSec",
+    "email": "root@nebusec.ai"
+  },
+  "homepage": "https://nebusec.ai/",
+  "repository": "https://github.com/NebuSec/nebu-plugin"
+}

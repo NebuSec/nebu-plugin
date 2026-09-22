@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Check release scripts
+        run: |
+          sh -n scripts/build-plugin.sh
+          sh -n scripts/package-release.sh
+          sh -n scripts/set-version.sh
+          jq empty .agents/plugins/marketplace.json
+          jq empty .claude-plugin/marketplace.json
+
+  claude-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate Claude plugin
+        run: npx -y @anthropic-ai/claude-code@latest plugin validate ./plugins/nebu-cli --strict
