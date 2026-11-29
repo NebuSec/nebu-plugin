@@ -1,6 +1,6 @@
 {
   "name": "@nebusec/nebu-plugin",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Self-contained NebuSec Platform CLI plugin for Codex and Claude Code.",
   "license": "SEE LICENSE IN README.md",
   "homepage": "https://nebusec.ai/",
