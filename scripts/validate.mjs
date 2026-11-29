@@ -44,6 +44,10 @@ if (portable.$schema !== "https://agent-plugins.org/schemas/1.0.0/plugin.schema.
   fail("portable plugin schema is missing or unexpected");
 }
 if (codex.skills !== "./skills/") fail("Codex manifest must declare ./skills/");
+if (JSON.stringify(portable.extensions?.["com.openai"]?.interface) !== JSON.stringify(codex.interface)) {
+  fail("OpenAI listing fields differ between the two manifests");
+}
+if (codex.interface?.shortDescription?.length > 30) fail("Codex subtitle exceeds 30 characters");
 if (!codex.author?.name || !codex.interface?.displayName || !codex.interface?.shortDescription || !codex.interface?.longDescription) {
   fail("Codex listing metadata is incomplete");
 }
@@ -53,7 +57,7 @@ if (!Array.isArray(codex.interface.defaultPrompt) || codex.interface.defaultProm
 for (const prompt of codex.interface.defaultPrompt) {
   if (typeof prompt !== "string" || prompt.length > 128) fail("Codex starter prompt is invalid or longer than 128 characters");
 }
-for (const field of ["websiteURL", "privacyPolicyURL", "termsOfServiceURL"]) {
+for (const field of ["websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"]) {
   if (!String(codex.interface[field] || "").startsWith("https://")) fail(`Codex ${field} must be HTTPS`);
 }
 for (const field of ["composerIcon", "logo"]) {

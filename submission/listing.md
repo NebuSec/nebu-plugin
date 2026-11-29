@@ -4,15 +4,15 @@
 
 - **Name:** NebuSec CLI
 - **Developer:** NebuSec
-- **Category:** Security
+- **Codex category:** Developer Tools
 - **Website:** https://nebusec.ai/
-- **Support:** https://github.com/NebuSec/nebu-plugin/issues
+- **Support:** https://nebusec.ai/help/
 - **Privacy:** https://nebusec.ai/privacy/
 - **Terms:** https://nebusec.ai/terms/
 
 ### Short description
 
-Scan code and investigate NebuSec findings from your coding agent.
+Scan code and triage findings
 
 ### Long description
 
@@ -28,7 +28,7 @@ scope and confirmation.
 
 Requires a local Codex or Claude Code environment on macOS or Linux (x64 or
 arm64). Windows and browser-only ChatGPT sessions are not supported in this
-version. macOS binaries are checksum-verified but are not yet notarized.
+version.
 
 ## Starter prompts
 
