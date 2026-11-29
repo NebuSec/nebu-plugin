@@ -93,7 +93,7 @@ jobs:
           if npm view "@nebusec/nebu-plugin@$version" version >/dev/null 2>&1; then
             echo "@nebusec/nebu-plugin@$version already exists; skipping"
           else
-            npm publish "dist/nebusec-nebu-plugin-$version.tgz" --access public --provenance
+            npm publish "./dist/nebusec-nebu-plugin-$version.tgz" --access public --provenance
           fi
       - name: Sync complete plugin to the public Git source
         run: |

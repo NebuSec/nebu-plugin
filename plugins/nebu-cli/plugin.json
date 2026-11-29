@@ -16,5 +16,10 @@
     "vulnerability",
     "scanner",
     "remediation"
-  ]
+  ],
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true
+    }
+  }
 }
