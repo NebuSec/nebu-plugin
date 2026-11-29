@@ -30,7 +30,6 @@ for (const relative of files) {
 }
 
 const versions = [
-  JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version,
   JSON.parse(fs.readFileSync(path.join(root, "plugins/nebu-cli/package.json"), "utf8")).version,
   JSON.parse(fs.readFileSync(path.join(root, "plugins/nebu-cli/plugin.json"), "utf8")).version,
   JSON.parse(fs.readFileSync(path.join(root, "plugins/nebu-cli/.codex-plugin/plugin.json"), "utf8")).version,

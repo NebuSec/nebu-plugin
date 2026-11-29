@@ -26,7 +26,6 @@ update_version() {
 
 printf '%s\n' "$VERSION" > "$ROOT/VERSION"
 printf '%s\n' "$VERSION" > "$ROOT/plugins/nebu-cli/VERSION"
-update_version "$ROOT/package.json" '.version = $version'
 update_version "$ROOT/plugins/nebu-cli/package.json" '.version = $version'
 update_version "$ROOT/plugins/nebu-cli/plugin.json" '.version = $version'
 update_version "$ROOT/plugins/nebu-cli/.codex-plugin/plugin.json" '.version = $version'

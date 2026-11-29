@@ -6,7 +6,7 @@ if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
   exit 2
 fi
 
-PLUGIN=$1
+PLUGIN=$(CDPATH= cd -- "$1" && pwd)
 OUTPUT=$2
 RUNTIME_ARTIFACTS=${3:-}
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
