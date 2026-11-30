@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+entrypoint=$0
+while [ -L "$entrypoint" ]; do
+  entrypoint_dir=$(CDPATH= cd -P -- "$(dirname -- "$entrypoint")" && pwd)
+  link_target=$(readlink "$entrypoint")
+  case "$link_target" in
+    /*) entrypoint=$link_target ;;
+    *) entrypoint=$entrypoint_dir/$link_target ;;
+  esac
+done
+
+PLUGIN_ROOT=$(CDPATH= cd -P -- "$(dirname -- "$entrypoint")/.." && pwd)
+exec "$PLUGIN_ROOT/scripts/nebu-launcher.sh" "$@"

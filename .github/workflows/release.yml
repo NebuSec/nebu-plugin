@@ -124,7 +124,10 @@ jobs:
           rsync -a --delete "$temporary/package/" plugins/nebu-cli/
           git config user.name "nebu-release"
           git config user.email "root@nebusec.ai"
-          git add plugins/nebu-cli
+          scripts/build-claude-directory.sh "$temporary/package" "$temporary/claude-directory"
+          mkdir -p plugins/nebu-cli-claude
+          rsync -a --delete "$temporary/claude-directory/" plugins/nebu-cli-claude/
+          git add plugins/nebu-cli plugins/nebu-cli-claude
           if git diff --cached --quiet; then
             echo "Plugin already synced on main"
             exit 0
@@ -135,8 +138,9 @@ jobs:
             git fetch origin "refs/heads/$branch"
             # Resume only a branch with the expected plugin and no unrelated edits.
             test "$(git rev-parse HEAD:plugins/nebu-cli)" = "$(git rev-parse FETCH_HEAD:plugins/nebu-cli)"
+            test "$(git rev-parse HEAD:plugins/nebu-cli-claude)" = "$(git rev-parse FETCH_HEAD:plugins/nebu-cli-claude)"
             base=$(git merge-base HEAD^ FETCH_HEAD)
-            git diff --quiet "$base" FETCH_HEAD -- . ':(exclude)plugins/nebu-cli'
+            git diff --quiet "$base" FETCH_HEAD -- . ':(exclude)plugins/nebu-cli' ':(exclude)plugins/nebu-cli-claude'
             head=$(git rev-parse FETCH_HEAD)
           else
             git push origin "HEAD:refs/heads/$branch"

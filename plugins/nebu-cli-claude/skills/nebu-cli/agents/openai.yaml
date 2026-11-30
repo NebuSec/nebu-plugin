@@ -1,0 +1,7 @@
+interface:
+  display_name: "NebuSec CLI"
+  short_description: "Scan code and investigate NebuSec findings"
+  icon_small: "assets/icon.svg"
+  icon_large: "assets/logo.svg"
+  brand_color: "#171717"
+  default_prompt: "Check the latest NebuSec scan and summarize what needs attention."

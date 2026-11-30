@@ -19,7 +19,31 @@
   ],
   "extensions": {
     "com.openai": {
-      "requires_local_executor": true
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "NebuSec CLI",
+        "shortDescription": "Scan code and triage findings",
+        "longDescription": "Help developers scan repositories for security issues, triage code and cloud findings, and prepare remediation pull requests. Requires a NebuSec account and local execution on macOS or Linux.",
+        "developerName": "NebuSec",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Security scanning",
+          "Findings",
+          "Remediation"
+        ],
+        "websiteURL": "https://nebusec.ai/",
+        "privacyPolicyURL": "https://nebusec.ai/privacy/",
+        "termsOfServiceURL": "https://nebusec.ai/terms/",
+        "defaultPrompt": [
+          "Show the critical and high NebuSec findings for this repository.",
+          "Estimate the cost of scanning this workspace without starting a scan.",
+          "Check the latest NebuSec scan and summarize what needs attention."
+        ],
+        "brandColor": "#171717",
+        "composerIcon": "./assets/icon.svg",
+        "logo": "./assets/logo.svg",
+        "supportURL": "https://nebusec.ai/help/"
+      }
     }
   }
 }

@@ -20,9 +20,9 @@
   "interface": {
     "displayName": "NebuSec CLI",
     "shortDescription": "Scan code and triage findings",
-    "longDescription": "Query NebuSec code and cloud findings, estimate and run bounded security scans, generate patches, and create remediation pull requests from Codex.",
+    "longDescription": "Help developers scan repositories for security issues, triage code and cloud findings, and prepare remediation pull requests. Requires a NebuSec account and local execution on macOS or Linux.",
     "developerName": "NebuSec",
-    "category": "Security",
+    "category": "Developer Tools",
     "capabilities": [
       "Security scanning",
       "Findings",
@@ -38,7 +38,8 @@
     ],
     "brandColor": "#171717",
     "composerIcon": "./assets/icon.svg",
-    "logo": "./assets/logo.svg"
+    "logo": "./assets/logo.svg",
+    "supportURL": "https://nebusec.ai/help/"
   },
   "requires_local_executor": true
 }

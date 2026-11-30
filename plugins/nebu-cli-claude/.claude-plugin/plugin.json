@@ -1,0 +1,17 @@
+{
+  "name": "nebu-cli",
+  "version": "1.1.2",
+  "description": "Help developers scan repositories for security issues, triage code and cloud findings, and prepare remediation pull requests. Requires a NebuSec account and local execution on macOS or Linux.",
+  "author": {
+    "name": "NebuSec",
+    "email": "root@nebusec.ai"
+  },
+  "homepage": "https://nebusec.ai/",
+  "repository": "https://github.com/NebuSec/nebu-plugin",
+  "displayName": "NebuSec CLI",
+  "icon": "./assets/logo.svg",
+  "documentationUrl": "https://nebusec.ai/help/code-security/nebu-plugin/",
+  "supportUrl": "https://nebusec.ai/help/",
+  "privacyPolicyUrl": "https://nebusec.ai/privacy/",
+  "termsOfServiceUrl": "https://nebusec.ai/terms/"
+}

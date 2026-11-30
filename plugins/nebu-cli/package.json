@@ -2,7 +2,7 @@
   "name": "@nebusec/nebu-plugin",
   "version": "1.1.2",
   "description": "Self-contained NebuSec Platform CLI plugin for Codex and Claude Code.",
-  "license": "SEE LICENSE IN README.md",
+  "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://nebusec.ai/",
   "repository": {
     "type": "git",
@@ -22,7 +22,8 @@
     "plugin.json",
     "README.md",
     "SHA256SUMS",
-    "VERSION"
+    "VERSION",
+    "LICENSE"
   ],
   "keywords": [
     "codex",
