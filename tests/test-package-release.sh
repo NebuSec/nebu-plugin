@@ -25,6 +25,11 @@ chmod 755 "$fake_path/npm"
     "$ROOT/scripts/package-release.sh" build/nebu-cli dist
 )
 
+# The CLI-owned references must travel with both review archives.
+for archive in "$work/dist/nebu-codex-plugin-v$(cat "$ROOT/VERSION").zip" "$work/dist/nebu-claude-plugin-v$(cat "$ROOT/VERSION").zip"; do
+  unzip -Z1 "$archive" | grep -q '^nebu-cli/skills/nebu-cli/references/setup.md$'
+done
+
 packed_path=$(sed -n '2p' "$npm_args")
 [ "$packed_path" = "$plugin" ] || {
   printf 'expected npm pack to receive %s, got %s\n' "$plugin" "$packed_path" >&2

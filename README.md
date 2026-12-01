@@ -17,10 +17,11 @@ runtime.
 - `scripts/` assembles, validates, versions, and packages releases.
 - `submission/` contains store listing copy, review tests, and submission steps.
 
-Local build outputs belong in `build/` or `dist/`. On a tagged release, the
-workflow publishes the package and then syncs the verified runtime bundle into
-`plugins/nebu-cli/` on `main`, so Claude community review can pin a complete,
-directly runnable Git source.
+Local build outputs belong in `build/` or `dist/`.
+The nebu-cli release workflow assembles the signed binaries, updates the skill and checksums, and compresses the Claude directory.
+It merges the complete plugin through a pull request before pushing the plugin tag.
+The tagged workflow packages that prepared source for npm and GitHub release.
+Claude community review can pin the complete Git source.
 
 ## Build a plugin package
 
@@ -41,12 +42,9 @@ scripts/validate.sh build/nebu-cli
 scripts/package-release.sh build/nebu-cli dist /path/to/artifacts
 ```
 
-`VERSION` is the plugin package version. `NEBU_CLI_VERSION` independently pins
-the bundled CLI version, so plugin packaging fixes can ship without requiring a
-new CLI release. The release workflow downloads the four prebuilt archives from
-that public [`NebuSec/nebu-skill`](https://github.com/NebuSec/nebu-skill/releases)
-release, verifies the CLI version, then publishes `@nebusec/nebu-plugin` and
-both review ZIPs. No private-repository access token is required.
+`VERSION` is the plugin package version. `NEBU_CLI_VERSION` independently pins the bundled CLI version, so plugin packaging fixes can ship without requiring a new CLI release.
+The tagged release workflow validates the prepared binaries and compressed Claude directory, packages the plugin, then publishes `@nebusec/nebu-plugin` and the review ZIPs.
+It copies the four public CLI archives from [`NebuSec/nebu-skill`](https://github.com/NebuSec/nebu-skill/releases) into the GitHub release without rebuilding them.
 
 ## Local testing
 

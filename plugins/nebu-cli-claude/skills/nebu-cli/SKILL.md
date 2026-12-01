@@ -1,219 +1,84 @@
 ---
 name: nebu-cli
-description: Query NebuSec Platform security-scan results and run bounded security scans. Use when asked to inspect NebuSec projects, repositories, scans, code or cloud findings, estimate scan cost, triage findings, generate patches, or create remediation pull requests.
+description: Use the NebuSec Platform from the command line in place of its web app.
+  Use when asked to add a repository to NebuSec Platform, estimate or run a security
+  scan (full, pull request or diff), follow a scan, list, pick and mark code
+  or cloud findings, generate patches and fix pull requests, or set up pull request
+  triggers. Agent-friendly text output and a JSON mode.
 ---
 
 # NebuSec Platform CLI
 
-Use the executable bundled with this skill. Resolve this skill's directory from
-the loaded `SKILL.md`, then invoke `<skill-directory>/scripts/nebu`. Examples
-below abbreviate that absolute launcher path as `nebu`; do not substitute a
-different globally installed binary.
+`nebu` does most of the NebuSec Platform web app's work on the command line.
+This file holds the rules for every task; each task's commands are in the file the table below names, read when the task comes up.
+A command's other options are in its `--help` (`nebu scans run --help`): read that rather than guess a flag.
+When this skill is loaded from the `nebu-plugin` package, run the executable at `<skill-directory>/scripts/nebu` for every `nebu` example below; that launcher uses the plugin's bundled binary.
+Otherwise run the installed `nebu` on PATH.
 
-The CLI is non-interactive and agent-friendly. Data goes to stdout; progress,
-warnings, and errors go to stderr. Add the global `--json` flag when structured
-output will reduce ambiguity. Never invoke `nebu chat`; it is a human-facing
-full-screen TUI and is outside the agent workflow.
+## Before anything
 
-The plugin supports macOS and Linux on x64 and arm64. If the bundled executable
-cannot run, report the exact launcher error. On macOS, do not remove quarantine
-or change Gatekeeper settings; ask the user to approve the blocked executable
-in System Settings → Privacy & Security.
+- Run `nebu --version`: if it prints 1.0.15 or older, update the installation (or install it, [setup.md](references/setup.md)) first.
+  This guide's commands arrive with the release after 1.0.15; an older `nebu` takes some of them with another meaning (another default depth, no `depth:` line) or asks for other arguments.
+  Later, a command or flag refused as unrecognized or unexpected (exit 2) is the same sign.
+- Run `nebu auth status --json`; when `nebu` is missing or not signed in, follow [setup.md](references/setup.md).
+- Data goes to stdout; progress, prices and errors to stderr.
+  The global `--json` gives JSON instead (`findings export` always prints Markdown).
+- Ids: projects `pg_…`, repositories `proj_…`, scans `scan_…`; a unique name works for a `<project>` or `<repo>`.
+- `nebu chat` is a full-screen program for people; never start it from an agent or a pipeline.
+- Read only what the task needs: find one repository with `nebu repos list --git-remote <remote>` (its clone URL or host and path) or `nebu projects repos <project>` rather than listing every repository, filter finding lists (`--severity`, `--limit`), and poll a scan with `scans get -s`.
+  Take the text output unless you must parse a field; `--json` prints far more.
 
-## Safety contract
+## Tasks
 
-- Begin by running `nebu auth status --json` unless the user only requested
-  help or a free scan estimate that does not require authentication.
-- Never display, log, copy, or transmit an API key. Authentication uses
-  `NEBUSEC_PLATFORM_API_KEY` or the credential stored by the browser login
-  flow described below.
-- Only upload or scan code the user explicitly asked to scan and is authorized
-  to submit to NebuSec. If ownership or authorization is unclear, ask first.
-- Read-only list/get/status/export operations may run without extra
-  confirmation when they directly answer the request.
-- Before a state-changing command, state the exact repository/scan/finding IDs
-  and action, then obtain confirmation. This includes finding triage, scan
-  pause/resume/cancel/retry, spend-cap changes, patch generation/regeneration,
-  and pull-request creation.
-- Paid scans require a user-provided maximum quoted price. Use
-  `--max-cost <usd>` and never use unconditional `--yes`.
-- Prefer `--estimate-only` before a paid scan unless the user already supplied
-  a maximum price and explicitly asked to start it.
-- Multiple finding updates are not transactional. Warn that earlier updates
-  remain applied if a later ID fails.
-- Do not broaden repository, project, cloud environment, or finding scope
-  beyond the user's request.
+| Task | Read |
+|---|---|
+| Install, sign in, permission levels, API keys | [setup.md](references/setup.md) |
+| Add a repository (GitHub, GitLab, Git URL, local upload) | [repositories.md](references/repositories.md) |
+| Estimate, run, follow and control a scan (full, pull request, diff) | [scans.md](references/scans.md) |
+| Read, pick and mark code findings | [findings.md](references/findings.md) |
+| Generate patches and open fix pull requests | [patches.md](references/patches.md) |
+| Pull request triggers | [triggers.md](references/triggers.md) |
+| Cloud findings | [cloud-findings.md](references/cloud-findings.md) |
 
-## Authentication and configuration
+## Rules for every task
 
-Backend URL precedence is `--api-url`, `NEBUSEC_PLATFORM_API_URL`, then
-`https://platform.nebusec.ai`.
+- **Money.** A scan you launch is charged exactly the fixed price it was quoted, never more.
+  A request to scan is not approval of its price: launch with `--max-cost <approved_usd>`, the amount the user approved, not `--yes`, which accepts any new quote.
+  Without `--max-cost`, `scans run` outside a terminal prints the quote and stops (exit 6, nothing launched): tell the user the depth and price.
+  The launch quotes again and stops (exit 6) above `--max-cost`; a budget the user gave first ("up to 5 USD") is an approval: a quote within it launches.
+  Only a quote not in USD, which `--max-cost` refuses (exit 6), takes `--yes`, once the user approved it.
+- **Never run `scans run` again to look at a scan**: each one is a new scan and a new charge; follow it as [scans.md](references/scans.md) says.
+- **Uploads.** `repos add --path`, and `scans estimate` or `scans run` without `--repo`, upload the directory as a new repository each time.
+  Upload only when the user asked to scan or add local code, after telling them; for a repository already on the platform, always pass `--repo`.
+- **Triggers** start paid scans with no price shown first: create or enable one only when the user asked for a trigger, after telling them that and what it will run, its depth and which pull requests ([triggers.md](references/triggers.md)).
+- **`Next:` lines** are the CLI's suggestion for the task at hand: relay them.
+  Act on one only when it is a read, or a write or paid work the user asked for or approved (a pull request, a patch, a scan, a retry, a deletion, a status change).
+- **Finding status** follows what happened:
+  - When the user says a finding is wrong, a false positive or not needed, mark it invalid at once with the user's reason as `--note`; your own suspicion is not enough.
+  - Mark it fixed only after a fix (local, a generated patch, or a merged fix pull request) was verified and the user accepted it; a patch or an opened pull request is not a fix.
+  - When the user asks for a change without giving a reason, make it without `--note` and `--reason`, or ask them once for one (also when a `Next:` line asks for a reason); never write a note or pick a reason the user did not give, even where a command recommends one.
+  - Make any other status or severity change only when the user asked for it or confirmed it; a request that names the change is the confirmation.
+- **Secrets.** Never ask for, accept, print, store or pass on a command line or in a file an API key, a password, a token or a cloud access key: when a task needs a key, tell the user to set it in the environment where `nebu` runs ([setup.md](references/setup.md)), and if one is pasted into the conversation, do not use it and tell the user to revoke it in the web app.
+- **Deleting, cancelling, pausing, retrying** only when the user asks; a deletion needs `--yes` outside a terminal.
+- **Exit 8**: the user must first finish a step in the web app; give them the `Next:` line, which names the page, and stop.
 
-```sh
-nebu auth status --json
-nebu auth login
-nebu auth login --headless
-nebu auth login --api-key 'vega_…'
-```
+## When something refuses
 
-Exit 3 means authentication is missing. In an interactive Codex or Claude
-session, prefer the device flow instead of asking the user to run a command:
+Errors print on stderr as `error[<code>]: <message> (request_id=…)` or `error: <message>`, often followed by a `Next:` line.
+Quote the error's `request_id`, if it shows one, when reporting a problem.
 
-1. Start `nebu auth login --headless` in a long-lived terminal session so its
-   initial output is streamed while it continues polling.
-2. Immediately show the user the exact verification URL and one-time user code
-   printed by the command. Ask them to open that URL and complete sign-in in
-   their own browser. The user code is safe to relay; do not expose any other
-   device-session fields or credentials.
-3. Keep the login process running while the user authorizes it. Do not operate
-   the login page or ask the user to paste a password, API key, token, or
-   browser callback into chat.
-4. After the command prints `Signed in`, rerun `nebu auth status --json`, report
-   the signed-in identity, and continue the original request.
-
-The device flow expires after ten minutes. If it expires, explain that a fresh
-link and code are required and only start another login attempt when the user
-is ready. `nebu auth login` may open a local browser directly, but agents should
-use `--headless` so the user always receives a visible link and code. An API key
-provided through `NEBUSEC_PLATFORM_API_KEY` remains the unattended CI option;
-never ask the user to paste a secret into chat.
-
-## Projects, repositories, and scans
-
-The hierarchy is project → repository → scan → finding. Projects use `pg_…`,
-repositories `proj_…`, and scans `scan_…` identifiers. A unique project or
-repository name can be used where the command accepts one.
-
-```sh
-nebu projects list
-nebu projects get <project>
-nebu projects repos <project>
-nebu projects scans <project>
-
-nebu repos list [--project <project>] [--git-remote github.com/org/repo]
-nebu repos get <repo>
-nebu repos scans <repo>
-
-nebu scans list [--project <project> | --repo <repo>] [--limit N]
-nebu scans get <scan_id>
-nebu scans get <scan_id> --live
-nebu scans get <scan_id> -s
-```
-
-Use `scans get -s` for inexpensive polling. Use `--json` when exact fields or
-machine-readable output are needed.
-
-## Code findings
-
-Prefer narrow filters before fetching full finding detail.
-
-```sh
-nebu findings list --scan <scan_id>
-nebu findings list --repo <repo> --severity critical,high --status confirmed
-nebu findings list --project <project> --file-prefix src/api/ --limit 20
-nebu findings list --scan <scan_id> --cwe CWE-89 -q 'sql injection'
-nebu findings get --scan <scan_id> <finding_id>
-nebu findings get --scan <scan_id> <finding_id> --full
-nebu findings export --scan <scan_id> [--finding <finding_id>]
-```
-
-Finding display IDs are unique only within a repository, so `get` needs the
-scan containing the finding. Use `--cursor` to continue a page or `--all` only
-when the user really needs every result.
-
-The following commands modify server state and require exact confirmation:
-
-```sh
-nebu findings mark --repo <repo> pending|valid|invalid|fixed <finding...>
-nebu findings mark-fixed --repo <repo> <finding...>
-nebu findings invalid --repo <repo> <finding...>
-nebu findings ack --repo <repo> <finding...>
-```
-
-## Cloud findings
-
-Cloud findings are separate from code findings and use cloud project or
-environment IDs. `--project` and `--env` are mutually exclusive.
-
-```sh
-nebu findings cloud list
-nebu findings cloud list --project <cloud_project_id>
-nebu findings cloud list --env <env_id>
-nebu findings cloud list --severity critical,high --status open --limit 20
-nebu findings cloud list --class exposure --flag new --sort newest
-nebu findings cloud list --run <run_id>
-nebu findings cloud get <finding_id> [--env <env_id>] [--full]
-```
-
-A scoped API key needs `cloudsec:read`. A 403 may mean either insufficient
-scope or that Cloud Security is not enabled; report the backend's exact error.
-
-## Scan estimates and paid scans
-
-Estimate without creating a scan:
-
-```sh
-nebu scans run --path <authorized-path> --estimate-only
-```
-
-After showing the estimate, ask the user for a maximum acceptable quoted price.
-Only then start the scan:
-
-```sh
-nebu scans run --path <authorized-path> --max-cost <usd> [--cost-cap <usd>] [--wait]
-```
-
-`--max-cost` is the consent gate. If the server-issued quote exceeds it, the
-CLI exits 6 without starting the scan. `--cost-cap` is a separate server-side
-spend cap. Never add `--yes`.
-
-Without `--wait`, report the new scan ID and poll with `scans get -s` only as
-needed. With `--follow --json`, stdout is NDJSON and the final scan detail is
-the last line.
-
-Scan control changes state and requires confirmation:
-
-```sh
-nebu scans pause|resume|cancel|retry <scan_id>
-nebu scans cost-cap <scan_id> <usd>
-```
-
-## Patches and pull requests
-
-Read-only patch status/get operations do not require a second confirmation.
-Generating or regenerating a patch does.
-
-```sh
-nebu findings patch status <finding-id> --scan <scan-id>
-nebu findings patch get <finding-id> --scan <scan-id> [--wait]
-nebu findings patch generate <finding-id> --scan <scan-id> [--wait]
-```
-
-Pull-request creation changes the connected repository. Confirm the scan,
-finding IDs, target repository, and that all required patches are available:
-
-```sh
-nebu findings pr status [<finding-id>] --scan <scan-id> [--wait]
-nebu findings pr create <finding-id>... --scan <scan-id> [--timeout 10m]
-```
-
-The CLI does not modify local Git and does not mark findings fixed. A timeout
-or Ctrl+C stops only the local wait; backend work can continue. Preserve and
-show the recovery command printed on stderr.
-
-## Exit codes
-
-| Code | Meaning | Response |
+| exit | meaning | what to do |
 |---|---|---|
-| 0 | Success | Continue |
-| 1 | API, transport, permission, or billing error | Report stderr and request ID |
-| 2 | Usage error or ambiguous scope/name | Correct arguments or use IDs |
-| 3 | Not authenticated | Start the browser device flow above, or use a configured environment credential |
-| 4 | Resource not found | Recheck the scoped ID |
-| 5 | Waited scan failed or was cancelled | Inspect and report `failure_reason` |
-| 6 | Cost consent missing/refused or maximum exceeded | Stop and ask for a new explicit limit |
-| 7 | Patch or PR wait timed out | Show the recovery command |
-| 130 | Local wait interrupted | Explain that backend work may continue |
+| 0 | success | |
+| 1 | refused or failed (permission level, billing, a quote that cannot launch, a skipped finding, network) | read the message and `Next:`; a level or billing refusal is the user's |
+| 2 | wrong usage, an ambiguous name, or a duplicate | fix the arguments (`--help`), use the id, or use the existing object named |
+| 3 | not signed in, or the sign-in ended | sign in again ([setup.md](references/setup.md)) |
+| 4 | not found | check the id or name |
+| 5 | a waited scan, `repos add --wait`'s fetch, or a `--ref`/`--commit`/`--pr`/diff snapshot failed or was cancelled | read the detail's reason |
+| 6 | price not approved: no `--yes` or `--max-cost`, or a quote above `--max-cost` or not in USD with it | show the user the quoted price and ask |
+| 7 | a wait timed out; the work goes on | run the command stderr prints, if any, or look with `repos get` or `scans get` |
+| 8 | a step the user must take in the web app | give the user the `Next:` page and stop |
+| 130 | a local wait was interrupted; the work goes on | as for 7 |
 
-Errors include a request ID when available. Include it when reporting backend
-problems to the user or NebuSec support.
+`error[cli_upgrade_required]` means this `nebu` is too old for the platform: run `nebu upgrade` (or the command the message names), then retry.
+`error[session_ended]` (exit 3) says why the sign-in ended; the user signs in again.

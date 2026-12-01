@@ -82,8 +82,18 @@ const skill = fs.readFileSync(path.join(pluginRoot, "skills/nebu-cli/SKILL.md"),
 if (!skill.startsWith("---\n") || !skill.includes("\nname: nebu-cli\n") || !skill.includes("\ndescription:")) {
   fail("skill frontmatter is incomplete");
 }
-for (const required of ["--max-cost", "never use unconditional `--yes`", "Never invoke `nebu chat`", "obtain confirmation"]) {
-  if (!skill.includes(required)) fail(`skill safety instruction is missing: ${required}`);
+// Accept the safety wording in both the bundled skill and the CLI-owned skill.
+// The latter is copied into this package on every CLI release.
+for (const [rule, alternatives] of Object.entries({
+  cost_limit: ["--max-cost"],
+  unbounded_consent: ["never use unconditional `--yes`", "not `--yes`"],
+  no_agent_chat: ["Never invoke `nebu chat`", "`nebu chat` is a full-screen program for people; never start it"],
+  state_change_confirmation: ["obtain confirmation", "a request that names the change is the confirmation"],
+})) {
+  if (!alternatives.some((text) => skill.includes(text))) fail(`skill safety instruction is missing: ${rule}`);
+}
+for (const [, relative] of skill.matchAll(/\]\((references\/[^)]+\.md)\)/g)) {
+  requireFile(`skills/nebu-cli/${relative}`);
 }
 
 const platforms = ["linux-x64", "linux-arm64", "darwin-x64", "darwin-arm64"];

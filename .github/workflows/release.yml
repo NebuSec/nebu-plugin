@@ -34,35 +34,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Download public nebu binaries
+      # These public archives are included unchanged in the plugin's GitHub
+      # release. The tagged plugin tree already contains the prepared binaries.
+      - name: Download CLI release archives
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cli_version=$(cat NEBU_CLI_VERSION)
           mkdir artifacts
-          gh release download "v$cli_version" \
+          gh release download "v$(cat NEBU_CLI_VERSION)" \
             --repo NebuSec/nebu-skill \
-            --pattern 'nebu-linux-x64.tar.gz' \
-            --pattern 'nebu-linux-arm64.tar.gz' \
-            --pattern 'nebu-darwin-x64.tar.gz' \
-            --pattern 'nebu-darwin-arm64.tar.gz' \
-            --dir artifacts
-          for asset in \
-            nebu-linux-x64.tar.gz \
-            nebu-linux-arm64.tar.gz \
-            nebu-darwin-x64.tar.gz \
-            nebu-darwin-arm64.tar.gz
-          do
-            test -s "artifacts/$asset"
-          done
-      - name: Assemble and validate plugin
+            --pattern 'nebu-*.tar.gz' --dir artifacts
+          test "$(find artifacts -name 'nebu-*.tar.gz' | wc -l)" -eq 4
+      - name: Validate and package the prepared plugin
         run: |
           version="${GITHUB_REF_NAME#v}"
           cli_version=$(cat NEBU_CLI_VERSION)
-          scripts/build-plugin.sh "$version" artifacts build/nebu-cli
-          build/nebu-cli/libexec/linux-x64/nebu --version | grep -Fx "nebu $cli_version"
-          scripts/package-release.sh build/nebu-cli dist artifacts
-          npx -y @anthropic-ai/claude-code@latest plugin validate build/nebu-cli --strict
+          test "$(cat plugins/nebu-cli/VERSION)" = "$version"
+          plugins/nebu-cli/libexec/linux-x64/nebu --version | grep -Fx "nebu $cli_version"
+          scripts/validate.sh plugins/nebu-cli
+          sh scripts/validate-claude-directory.sh plugins/nebu-cli plugins/nebu-cli-claude
+          scripts/package-release.sh plugins/nebu-cli dist artifacts
+          npx -y @anthropic-ai/claude-code@latest plugin validate plugins/nebu-cli --strict
       - uses: actions/upload-artifact@v4
         with:
           name: release-artifacts
@@ -77,7 +69,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
@@ -96,71 +87,6 @@ jobs:
           else
             npm publish "./dist/nebusec-nebu-plugin-$version.tgz" --access public --provenance
           fi
-      - name: Create release PR token
-        id: release-app
-        uses: actions/create-github-app-token@v3
-        with:
-          app-id: ${{ vars.DIST_APP_ID }}
-          private-key: ${{ secrets.DIST_APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-pull-requests: write
-      - name: Sync complete plugin to the public Git source
-        timeout-minutes: 30
-        env:
-          GH_TOKEN: ${{ steps.release-app.outputs.token }}
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          branch="release/sync-plugin-$GITHUB_REF_NAME"
-          # Use the App identity for git pushes as well as PR operations.
-          git config --local --unset-all http.https://github.com/.extraheader || true
-          gh auth setup-git
-          git fetch origin main
-          git checkout --detach FETCH_HEAD
-          test "$(cat VERSION)" = "$version"
-          bundle="dist/nebusec-nebu-plugin-$version.tgz"
-          temporary=$(mktemp -d)
-          trap 'rm -rf "$temporary"' EXIT
-          tar -xzf "$bundle" -C "$temporary"
-          rsync -a --delete "$temporary/package/" plugins/nebu-cli/
-          git config user.name "nebu-release"
-          git config user.email "root@nebusec.ai"
-          scripts/build-claude-directory.sh "$temporary/package" "$temporary/claude-directory"
-          mkdir -p plugins/nebu-cli-claude
-          rsync -a --delete "$temporary/claude-directory/" plugins/nebu-cli-claude/
-          git add plugins/nebu-cli plugins/nebu-cli-claude
-          if git diff --cached --quiet; then
-            echo "Plugin already synced on main"
-            exit 0
-          fi
-
-          git commit -m "release: sync nebu-cli plugin $GITHUB_REF_NAME"
-          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
-            git fetch origin "refs/heads/$branch"
-            # Resume only a branch with the expected plugin and no unrelated edits.
-            test "$(git rev-parse HEAD:plugins/nebu-cli)" = "$(git rev-parse FETCH_HEAD:plugins/nebu-cli)"
-            test "$(git rev-parse HEAD:plugins/nebu-cli-claude)" = "$(git rev-parse FETCH_HEAD:plugins/nebu-cli-claude)"
-            base=$(git merge-base HEAD^ FETCH_HEAD)
-            git diff --quiet "$base" FETCH_HEAD -- . ':(exclude)plugins/nebu-cli' ':(exclude)plugins/nebu-cli-claude'
-            head=$(git rev-parse FETCH_HEAD)
-          else
-            git push origin "HEAD:refs/heads/$branch"
-            head=$(git rev-parse HEAD)
-          fi
-
-          pr=$(gh pr list --base main --head "$branch" --state open --json url --jq '.[0].url // empty')
-          if [ -z "$pr" ]; then
-            pr=$(gh pr create --base main --head "$branch" \
-              --title "Sync published plugin $GITHUB_REF_NAME" \
-              --body "Sync the packaged plugin from @nebusec/nebu-plugin@$version.")
-          fi
-          gh pr merge "$pr" --auto --squash --match-head-commit "$head"
-          while true; do
-            case "$(gh pr view "$pr" --json state --jq .state)" in
-              MERGED) break ;;
-              CLOSED) echo "Sync PR closed without merging: $pr" >&2; exit 1 ;;
-            esac
-            sleep 15
-          done
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
