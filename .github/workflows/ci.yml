@@ -22,6 +22,7 @@ jobs:
           sh -n scripts/build-plugin.sh
           sh -n scripts/package-release.sh
           sh -n scripts/set-version.sh
+          sh -n scripts/validate-claude-directory.sh
           jq empty .agents/plugins/marketplace.json
           jq empty .claude-plugin/marketplace.json
 

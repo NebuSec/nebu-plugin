@@ -2,6 +2,6 @@
   "name": "nebu-plugin-workspace",
   "private": true,
   "scripts": {
-    "test": "sh tests/test-launcher.sh && sh tests/test-package-release.sh && sh scripts/validate.sh plugins/nebu-cli && node scripts/validate-marketplaces.mjs"
+    "test": "sh tests/test-launcher.sh && sh tests/test-package-release.sh && sh scripts/validate.sh plugins/nebu-cli && sh scripts/validate-claude-directory.sh plugins/nebu-cli plugins/nebu-cli-claude && node scripts/validate-marketplaces.mjs"
   }
 }
