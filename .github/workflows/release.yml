@@ -3,6 +3,12 @@ name: release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing plugin release tag to retry
+        required: true
+        type: string
 
 concurrency:
   group: nebu-plugin-release
@@ -11,17 +17,23 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+
 jobs:
   check-version:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Validate source package and tag
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version="${RELEASE_TAG#v}"
           test "$(cat VERSION)" = "$version"
           test -n "$(cat NEBU_CLI_VERSION)"
           npm test
@@ -31,6 +43,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -47,14 +61,15 @@ jobs:
           test "$(find artifacts -name 'nebu-*.tar.gz' | wc -l)" -eq 4
       - name: Validate and package the prepared plugin
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          version="${RELEASE_TAG#v}"
           cli_version=$(cat NEBU_CLI_VERSION)
           test "$(cat plugins/nebu-cli/VERSION)" = "$version"
           plugins/nebu-cli/libexec/linux-x64/nebu --version | grep -Fx "nebu $cli_version"
           scripts/validate.sh plugins/nebu-cli
           sh scripts/validate-claude-directory.sh plugins/nebu-cli plugins/nebu-cli-claude
           scripts/package-release.sh plugins/nebu-cli dist artifacts
-          npx -y @anthropic-ai/claude-code@latest plugin validate plugins/nebu-cli --strict
+          # Keep this in sync with CI until Claude directory certification completes.
+          npx -y @anthropic-ai/claude-code@2.1.332 plugin validate plugins/nebu-cli --strict
       - uses: actions/upload-artifact@v4
         with:
           name: release-artifacts
@@ -69,6 +84,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.release_tag || github.ref }}
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
@@ -81,7 +97,7 @@ jobs:
       - run: npm install -g npm@latest
       - name: Publish npm package
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          version="${RELEASE_TAG#v}"
           if npm view "@nebusec/nebu-plugin@$version" version >/dev/null 2>&1; then
             echo "@nebusec/nebu-plugin@$version already exists; skipping"
           else
@@ -91,10 +107,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "$GITHUB_REF_NAME already exists; skipping"
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "$RELEASE_TAG already exists; skipping"
           else
-            gh release create "$GITHUB_REF_NAME" dist/* \
-              --title "NebuSec CLI plugin $GITHUB_REF_NAME" \
+            gh release create "$RELEASE_TAG" dist/* \
+              --title "NebuSec CLI plugin $RELEASE_TAG" \
               --notes-file submission/listing.md
           fi
