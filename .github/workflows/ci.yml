@@ -34,4 +34,5 @@ jobs:
         with:
           node-version: 22
       - name: Validate Claude plugin
-        run: npx -y @anthropic-ai/claude-code@latest plugin validate ./plugins/nebu-cli --strict
+        # 2.1.336 warns on bin/ before the Claude directory certification is complete.
+        run: npx -y @anthropic-ai/claude-code@2.1.332 plugin validate ./plugins/nebu-cli --strict
