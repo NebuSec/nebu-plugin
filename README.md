@@ -15,7 +15,7 @@ runtime.
 - `.agents/plugins/marketplace.json` is the Codex marketplace catalog.
 - `.claude-plugin/marketplace.json` is the Claude Code marketplace catalog.
 - `scripts/` assembles, validates, versions, and packages releases.
-- `submission/` contains store listing copy, review tests, and submission steps.
+- `submission/` contains store listing copy.
 
 Local build outputs belong in `build/` or `dist/`.
 The nebu-cli release workflow assembles the signed binaries, updates the skill and checksums, and compresses the Claude directory.
@@ -70,8 +70,7 @@ Claude: claude plugin marketplace add NebuSec/nebu-plugin
         claude plugin install nebu-cli@nebusec
 ```
 
-Official Codex and Claude directory listings require separate review. See
-[`submission/checklist.md`](submission/checklist.md).
+Official Codex and Claude directory listings require separate review.
 
 ## Authentication and safety
 
