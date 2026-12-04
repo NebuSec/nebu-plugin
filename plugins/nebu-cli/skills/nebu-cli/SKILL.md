@@ -33,7 +33,7 @@ Otherwise run the installed `nebu` on PATH.
 | Task | Read |
 |---|---|
 | Install, sign in, permission levels, API keys | [setup.md](references/setup.md) |
-| Add a repository (GitHub, GitLab, Git URL, local upload) | [repositories.md](references/repositories.md) |
+| Add a repository (GitHub, GitLab, Git URL, local upload), watch more of its branches | [repositories.md](references/repositories.md) |
 | Estimate, run, follow and control a scan (full, pull request, diff) | [scans.md](references/scans.md) |
 | Read, pick and mark code findings | [findings.md](references/findings.md) |
 | Generate patches and open fix pull requests | [patches.md](references/patches.md) |
@@ -74,7 +74,7 @@ Quote the error's `request_id`, if it shows one, when reporting a problem.
 | 2 | wrong usage, an ambiguous name, or a duplicate | fix the arguments (`--help`), use the id, or use the existing object named |
 | 3 | not signed in, or the sign-in ended | sign in again ([setup.md](references/setup.md)) |
 | 4 | not found | check the id or name |
-| 5 | a waited scan, `repos add --wait`'s fetch, or a `--ref`/`--commit`/`--pr`/diff snapshot failed or was cancelled | read the detail's reason |
+| 5 | a waited scan, `repos add --wait`'s fetch, or a `--ref`/`--pr`/`--diff` snapshot failed or was cancelled | read the detail's reason |
 | 6 | price not approved: no `--yes` or `--max-cost`, or a quote above `--max-cost` or not in USD with it | show the user the quoted price and ask |
 | 7 | a wait timed out; the work goes on | run the command stderr prints, if any, or look with `repos get` or `scans get` |
 | 8 | a step the user must take in the web app | give the user the `Next:` page and stop |

@@ -1,6 +1,6 @@
 {
   "name": "nebu-cli",
-  "version": "1.1.2",
+  "version": "1.2.1",
   "description": "Help developers scan repositories for security issues, triage code and cloud findings, and prepare remediation pull requests. Requires a NebuSec account and local execution on macOS or Linux.",
   "author": {
     "name": "NebuSec",
